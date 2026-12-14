@@ -2,8 +2,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 
-const PORT = Number(process.env.FRONTEND_PORT) || 3000;
-const HOST = process.env.HOST || '0.0.0.0';
+const { frontendPort: PORT, host: HOST, apiBaseUrl, backendPort } = require('../config');
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
 const MIME_TYPES = {
@@ -19,6 +18,16 @@ const MIME_TYPES = {
 
 const server = http.createServer((req, res) => {
   const urlPath = (req.url || '/').split('?')[0];
+  if (urlPath === '/config.json') {
+    res.writeHead(200, {
+      'Content-Type': 'application/json; charset=utf-8',
+      'Cache-Control': 'no-store',
+    });
+    // Hanya kirim konfigurasi publik yang diperlukan oleh browser.
+    res.end(JSON.stringify({ apiBaseUrl, backendPort }));
+    return;
+  }
+
   const relativePath = urlPath === '/' ? 'index.html' : urlPath.replace(/^\/+/, '');
   const safePath = path.normalize(relativePath).replace(/^(\.\.[/\\])+/, '');
   let filePath = path.join(PUBLIC_DIR, safePath);
@@ -43,6 +52,10 @@ const server = http.createServer((req, res) => {
   });
 });
 
-server.listen(PORT, HOST, () => {
-  console.log(`Laundry Express Hub Frontend (HTTP) berjalan di http://${HOST}:${PORT}`);
-});
+if (require.main === module) {
+  server.listen(PORT, HOST, () => {
+    console.log(`Laundry Express Hub Frontend (HTTP) berjalan di http://${HOST}:${PORT}`);
+  });
+}
+
+module.exports = server;

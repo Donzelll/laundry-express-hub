@@ -1,10 +1,15 @@
 {
   "name": "laundry-express-hub-frontend",
   "version": "1.0.0",
-  "description": "Static HTTP Frontend Server for Laundry Express Hub - Tugas 11 IaaS",
+  "description": "Server web Laundry Express Hub dengan konfigurasi API saat runtime",
+  "private": true,
+  "engines": { "node": ">=22.0.0" },
+  "dependencies": {},
   "main": "server.js",
   "scripts": {
-    "start": "node server.js"
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node --test tests/config.test.js"
   },
   "author": "Kelompok Awan - IF-48-09",
   "license": "MIT"

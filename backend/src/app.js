@@ -1,3 +1,4 @@
+const { corsOrigin } = require('../../config');
 const express = require('express');
 const cors = require('cors');
 const { state } = require('./store');
@@ -8,7 +9,7 @@ const orderRoutes = require('./routes/orderRoutes');
 
 const app = express();
 
-app.use(cors());
+app.use(cors({ origin: corsOrigin }));
 app.use(express.json());
 
 // Basic HTTP request logger

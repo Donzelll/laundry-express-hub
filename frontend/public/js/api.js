@@ -1,6 +1,21 @@
-const API_BASE_URL =
-  window.localStorage.getItem('laundry_api_url') ||
-  `${window.location.protocol}//${window.location.hostname}:3001/api`;
+let apiConfig;
+
+async function getApiBaseUrl() {
+  if (!apiConfig) {
+    apiConfig = fetch('/config.json').then(async (response) => {
+      if (!response.ok) throw new Error('Konfigurasi API tidak dapat dimuat.');
+      const { apiBaseUrl, backendPort } = await response.json();
+      if (apiBaseUrl) return apiBaseUrl;
+      const url = new URL('/api', window.location.origin);
+      url.port = backendPort;
+      return url.href;
+    }).catch((error) => {
+      apiConfig = undefined;
+      throw error;
+    });
+  }
+  return apiConfig;
+}
 
 const SESSION_KEY = 'laundry_express_user';
 
@@ -40,7 +55,8 @@ function requireAuth(expectedRole) {
 }
 
 async function apiRequest(endpoint, options = {}) {
-  const response = await fetch(`${API_BASE_URL}${endpoint}`, {
+  const baseUrl = await getApiBaseUrl();
+  const response = await fetch(`${baseUrl}${endpoint}`, {
     headers: {
       'Content-Type': 'application/json',
       ...(options.headers || {}),

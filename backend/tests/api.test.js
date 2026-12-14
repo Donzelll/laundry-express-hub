@@ -1,6 +1,7 @@
 const { describe, it, beforeEach, afterEach } = require('node:test');
 const assert = require('node:assert/strict');
 const http = require('node:http');
+process.env.CORS_ORIGIN = 'http://127.0.0.1:4100';
 const app = require('../src/app');
 const { resetStore } = require('../src/store');
 
@@ -28,6 +29,13 @@ describe('Laundry Express Hub HTTP REST API', () => {
     const body = await res.json();
     return { status: res.status, body };
   }
+
+  it('uses the frontend origin configured for CORS', async () => {
+    const response = await fetch(baseUrl + '/api/health', {
+      headers: { Origin: process.env.CORS_ORIGIN },
+    });
+    assert.equal(response.headers.get('access-control-allow-origin'), process.env.CORS_ORIGIN);
+  });
 
   it('GET /api/health returns in-memory status and initial counts', async () => {
     const { status, body } = await requestJson('/api/health');

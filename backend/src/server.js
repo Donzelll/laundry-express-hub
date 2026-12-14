@@ -1,8 +1,6 @@
 const http = require('http');
+const { backendPort: PORT, host: HOST } = require('../../config');
 const app = require('./app');
-
-const PORT = Number(process.env.PORT) || 3001;
-const HOST = process.env.HOST || '0.0.0.0';
 
 const server = http.createServer(app);
 
